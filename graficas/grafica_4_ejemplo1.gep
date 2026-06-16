@@ -1,0 +1,24 @@
+# grafica_4_ejemplo1.gep
+set terminal pngcairo size 800,600 enhanced font 'Arial,14'
+set output 'grafica_4_ejemplo1.png'
+
+set xlabel 'x'
+set ylabel 'y'
+set grid
+set zeroaxis
+set key top left
+set xrange [-5:1.5]
+set yrange [-1.5:3]
+set samples 2000
+
+f(x) = sin(x) * exp(-x) + 1
+
+raiz = -3.0963639324
+f_raiz = f(raiz)
+
+set arrow from raiz,-0.5 to raiz,f_raiz nohead linetype 7 linewidth 1 dashtype 2
+set object circle at raiz,0 radius 0.08 fillcolor rgb "red" fillstyle solid
+
+set label "raíz ≈ -3.096" at raiz,-0.6 textcolor "red"
+
+plot f(x) title 'f(x) = sin(x)·e^{-x} + 1' lc 'blue' lw 3

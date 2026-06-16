@@ -1,0 +1,39 @@
+# grafica_3_convergencia_divergencia.gep
+set terminal pngcairo size 1000,600 enhanced font 'Arial,14'
+set output 'grafica_3_convergencia_divergencia.png'
+
+set multiplot layout 1,2
+
+set xlabel 'x'
+set ylabel 'y'
+set grid
+set zeroaxis
+set key top left
+set xrange [-2:5]
+set yrange [-2:5]
+set samples 1000
+set title 'CONVERGE (|G''(τ)| < 1)'
+
+G1(x) = 0.3*x + 1
+set object circle at 1.42857,1.42857 radius 0.1 fillcolor rgb "red" fillstyle solid
+plot G1(x) title 'y = G(x)' lc 'blue' lw 3, \
+     x title 'y = x' lc 'red' linetype 2 lw 2
+
+set xlabel 'x'
+set ylabel ''
+set grid
+set zeroaxis
+set key top left
+set xrange [-2:10]
+set yrange [-2:10]
+set samples 1000
+set title 'DIVERGE (|G''(τ)| ≥ 1)'
+
+G2(x) = 2*x - 7
+set object circle at 7,7 radius 0.1 fillcolor rgb "red" fillstyle solid
+set arrow from 7,0 to 7,7 nohead linetype 7 linewidth 1 dashtype 2
+set arrow from 0,7 to 7,7 nohead linetype 7 linewidth 1 dashtype 2
+plot G2(x) title 'y = G(x)' lc 'blue' lw 3, \
+     x title 'y = x' lc 'red' linetype 2 lw 2
+
+unset multiplot

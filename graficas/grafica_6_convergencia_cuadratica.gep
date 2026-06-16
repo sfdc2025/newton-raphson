@@ -1,0 +1,20 @@
+# grafica_6_convergencia_cuadratica.gep
+set terminal pngcairo size 800,600 enhanced font 'Arial,14'
+set output 'grafica_6_convergencia_cuadratica.png'
+
+set xlabel 'Iteración'
+set ylabel 'Error |x_n - x_{n-1}|'
+set grid
+set key top right
+set xrange [0:7]
+set yrange [1e-12:1e1]
+set logscale y
+
+plot '-' title 'Error' with linespoints lc 'blue' lw 2 pt 7 ps 1.5
+0 1
+1 1.08e-1
+2 1.11e-2
+3 1.30e-4
+4 1.77e-8
+5 0.00e0
+e

@@ -1,0 +1,32 @@
+# grafica_5_raiz_multiple.gep
+set terminal pngcairo size 800,600 enhanced font 'Arial,14'
+set output 'grafica_5_raiz_multiple.png'
+
+set xlabel 'x'
+set ylabel 'y'
+set grid
+set zeroaxis
+set key top left
+set xrange [-0.5:3.5]
+set yrange [-1.5:3.5]
+set samples 1000
+
+f(x) = (x-1)**3
+
+raiz = 1
+tangente(x) = 0
+
+x0 = 1.5
+fx0 = f(x0)
+
+set arrow from raiz,0 to raiz,f(raiz) nohead linetype 7 linewidth 1 dashtype 2
+set arrow from 0.7,-0.4 to 1.3,0.4 nohead lc "red" lw 3
+
+set object circle at raiz,0 radius 0.08 fillcolor rgb "red" fillstyle solid
+set object circle at x0,fx0 radius 0.08 fillcolor rgb "blue" fillstyle solid
+
+set label "raíz triple" at raiz,-0.3 textcolor "red"
+set label "x_0 = 1.5" at 1.5,0.4
+
+plot f(x) title 'f(x) = (x-1)^3' lc 'blue' lw 3, \
+     tangente(x) title 'Tangente (horizontal)' lc 'red' lw 3

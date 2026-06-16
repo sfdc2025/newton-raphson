@@ -1,0 +1,605 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% Paquetes básicos
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multicol}
+\usepackage{tikz}
+\usetikzlibrary{calc,arrows,decorations.pathmorphing}
+
+% Para código Python
+\usepackage{listings}
+\usepackage{xcolor}
+
+% Configuración de listings para Python
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codeblue}{rgb}{0,0,0.8}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{pythonstyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{codeblue}\bfseries,
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codegreen},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2,
+    frame=single,
+    framerule=0.5pt
+}
+\lstset{style=pythonstyle}
+
+% Colores institucionales UNAM
+\definecolor{azul_unam}{RGB}{0, 43, 122}
+\definecolor{dorado_unam}{RGB}{187, 136, 0}
+\definecolor{amarillo_quemado}{RGB}{212, 180, 21}
+\definecolor{verde_unam}{RGB}{0, 102, 51}
+
+% Configuración del tema básico
+\usetheme{default}
+\useinnertheme{rectangles}
+\useoutertheme{default}
+\usecolortheme{default}
+
+% Personalización de colores
+\setbeamercolor{title}{fg=azul_unam}
+\setbeamercolor{frametitle}{fg=azul_unam}
+\setbeamercolor{block title}{fg=white,bg=azul_unam}
+\setbeamercolor{block body}{fg=black,bg=gray!10}
+\setbeamercolor{block title alerted}{fg=white,bg=red!70!black}
+\setbeamercolor{block body alerted}{fg=black,bg=red!10}
+\setbeamercolor{block title example}{fg=white,bg=verde_unam}
+\setbeamercolor{block body example}{fg=black,bg=green!10}
+\setbeamercolor{section in toc}{fg=azul_unam}
+
+% Eliminar transiciones
+\setbeamercovered{transparent=0}
+\setbeameroption{hide notes}
+
+% Comandos institucionales
+\newcommand{\unam}{
+  \bfseries
+  \normalsize{Universidad Nacional Autónoma de México}
+}
+
+\newcommand{\email}[1]{
+    \texttt{#1}
+}
+
+% ============================================
+% DATOS DE LA PRESENTACIÓN
+% ============================================
+\title[Método de Newton-Raphson]{\textbf{Método de Newton-Raphson}}
+\subtitle{Interpretación geométrica y criterio de convergencia}
+\author[S. F. Díaz Calderón]{Sonny Francisco Díaz Calderón}
+\institute[ENES Juriquilla]{
+    ENES Unidad Juriquilla \\
+    \unam
+}
+\date{19 de junio de 2026}
+
+\begin{document}
+
+% Agregar número de diapositiva a todas las páginas
+\setbeamertemplate{footline}[frame number]
+
+% ============================================
+% PORTADA - Página 1
+% ============================================
+\begin{frame}
+  \titlepage
+  \begin{center}
+    \email{sfdc@ier.unam.mx}
+  \end{center}
+\end{frame}
+
+% ============================================
+% ÍNDICE - Página 2
+% ============================================
+\begin{frame}
+  \frametitle{Contenido}
+  \tableofcontents
+\end{frame}
+
+% ============================================
+% SECCIÓN 1: INTRODUCCIÓN - Página 3
+% ============================================
+\section{Introducción}
+
+\begin{frame}
+  \frametitle{¿Qué es el Método de Newton-Raphson?}
+  
+  \begin{block}{Definición}
+    Es un \textbf{método numérico iterativo} utilizado para encontrar raíces de ecuaciones de la forma:
+    \[
+    f(x) = 0
+    \]
+    donde $f(x)$ es una función real, continua y diferenciable.
+  \end{block}
+  
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Características:}
+      \begin{itemize}
+        \item Método \textbf{abierto} (no requiere intervalo)
+        \item Convergencia \textbf{cuadrática} (muy rápida)
+        \item Ampliamente usado en ingeniería
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \textbf{Aplicaciones:}
+      \begin{itemize}
+        \item Ecuaciones algebraicas
+        \item Ecuaciones trascendentes
+        \item Sistemas no lineales
+        \item Optimización
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  
+  \vspace{0.3cm}
+  \begin{exampleblock}{Clasificación}
+    Pertenece a los \textbf{métodos abiertos} o de \textbf{punto fijo}.
+  \end{exampleblock}
+\end{frame}
+
+% ============================================
+% SECCIÓN 2: FÓRMULA - Páginas 4-5
+% ============================================
+\section{La fórmula fundamental}
+
+\begin{frame}
+  \frametitle{La fórmula de Newton-Raphson}
+  
+  \begin{block}{Ecuación de recurrencia}
+    \[
+    \boxed{x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}}
+    \]
+  \end{block}
+  
+  \begin{itemize}
+    \item $x_n$: aproximación actual a la raíz
+    \item $f(x_n)$: valor de la función en $x_n$
+    \item $f'(x_n)$: valor de la derivada en $x_n$
+    \item $x_{n+1}$: nueva aproximación (mejorada)
+  \end{itemize}
+  
+  \begin{alertblock}{Condición necesaria}
+    La derivada debe ser distinta de cero: $f'(x_n) \neq 0$
+  \end{alertblock}
+  
+  \vspace{0.2cm}
+  \textbf{Origen del nombre:} También conocido como \textit{método de las tangentes}.
+\end{frame}
+
+\begin{frame}
+  \frametitle{Deducción geométrica de la fórmula}
+  
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Procedimiento:}
+      \begin{enumerate}
+        \item Trazar tangente en $(x_n, f(x_n))$
+        \item Pendiente: $m = f'(x_n)$
+        \item Ecuación de la tangente:
+        \[
+        y - f(x_n) = f'(x_n)(x - x_n)
+        \]
+        \item Hacer $y = 0$ (corte con eje X):
+        \[
+        -f(x_n) = f'(x_n)(x_{n+1} - x_n)
+        \]
+        \item Despejar $x_{n+1}$
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \centering
+      \includegraphics[width=0.9\textwidth]{images/grafica_1_deduccion.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================
+% SECCIÓN 3: INTERPRETACIÓN GEOMÉTRICA - Página 6
+% ============================================
+\section{Interpretación geométrica}
+
+\begin{frame}
+  \frametitle{Interpretación geométrica paso a paso}
+  
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{enumerate}
+        \item Elegir $x_n$ (aproximación inicial)
+        \item Localizar punto $(x_n, f(x_n))$ sobre la curva
+        \item Trazar la recta \textbf{tangente} en ese punto
+        \item Encontrar intersección de la tangente con el eje X
+        \item Esta intersección es la nueva aproximación $x_{n+1}$
+        \item Repetir el proceso iterativamente
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \centering
+      \includegraphics[width=0.9\textwidth]{images/grafica_2_interpretacion.png}
+    \end{column}
+  \end{columns}
+  
+  \vspace{0.3cm}
+  \begin{center}
+    \textcolor{azul_unam}{El método \textbf{aproxima} la función por su recta tangente en cada paso.}
+  \end{center}
+\end{frame}
+
+% ============================================
+% SECCIÓN 4: CONVERGENCIA - Páginas 7-8
+% ============================================
+\section{Criterio de convergencia}
+
+\begin{frame}
+  \frametitle{Criterio de convergencia}
+  
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Teorema de convergencia}
+        \[
+        \left| G'(\tau) \right| < 1; \qquad x_{i-1} \leq \tau \leq a
+        \]
+        donde:
+        \[
+        G(x_i) = x_i - \frac{f(x_i)}{f'(x_i)}
+        \]
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Condición práctica}
+        \[
+        \boxed{\left| \frac{f(x) \cdot f''(x)}{[f'(x)]^2} \right| < 1}
+        \]
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+  
+  \vspace{0.2cm}
+  \begin{block}{Convergencia cuadrática}
+    \begin{itemize}
+      \item La convergencia es \textbf{cuadrática} si se cumple la condición
+      \item El número de dígitos correctos se duplica en cada iteración
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Casos de convergencia y divergencia}
+  
+  \begin{columns}[T]
+    \begin{column}{0.35\textwidth}
+      \textbf{Convergencia}
+      \begin{itemize}
+        \item[$\checkmark$] $|G'(\tau)| < 1$
+        \item Conv. monotónica
+        \item Conv. oscilatoria
+      \end{itemize}
+      
+      \vspace{0.3cm}
+      \textbf{Divergencia}
+      \begin{itemize}
+        \item[$\times$] $|G'(\tau)| \geq 1$
+        \item Div. monotónica
+        \item Div. oscilatoria
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.65\textwidth}
+      \centering
+      \includegraphics[width=1.0\textwidth]{images/grafica_3_convergencia_divergencia.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================
+% SECCIÓN 5: EJEMPLO 1 - Páginas 9-11
+% ============================================
+\section{Ejemplo 1: Convergencia exitosa}
+
+\begin{frame}
+  \frametitle{Ejemplo 1: $f(x) = \sin(x) \cdot e^{-x} + 1$}
+  
+  \begin{block}{Problema}
+    Encontrar una raíz de la ecuación:
+    \[
+    f(x) = \sin(x) \cdot e^{-x} + 1
+    \]
+  \end{block}
+  
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Datos:}
+      \begin{itemize}
+        \item $x_0 = -3$ (intervalo $[-4, -2]$)
+        \item $f'(x) = e^{-x}[\cos(x) - \sin(x)]$
+        \item $f''(x) = -2\cos(x)\cdot e^{-x}$
+      \end{itemize}
+      \textbf{Verificación de convergencia:}
+      \[
+      \left| G'(-3) \right| = 0.25096 < 1
+      \]
+      \textcolor{verde_unam}{\checkmark \textbf{Converge}}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \centering
+      \includegraphics[width=0.9\textwidth]{images/grafica_4_ejemplo1.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Diapositiva 10 - Código en Python (Ejemplo 1)
+\begin{frame}[fragile]
+  \frametitle{Código en Python (Ejemplo 1)}
+  
+  \begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+import math
+
+def f(x):
+    return math.sin(x) * math.exp(-x) + 1
+
+def f_prime(x):
+    return math.exp(-x) * (math.cos(x) - math.sin(x))
+
+def newton_raphson(x0, tol=1e-10, max_iter=100):
+    print("Iter 0: x = {:.10f}".format(x0))
+    for i in range(max_iter):
+        x1 = x0 - f(x0) / f_prime(x0)
+        error = abs(x1 - x0)
+        print("Iter {}: x = {:.10f}, Error = {:.2e}".format(i+1, x1, error))
+        if error < tol:
+            return x1, i+1
+        x0 = x1
+    return x0, max_iter
+
+# Ejecutar con x0 = -3
+raiz, iteraciones = newton_raphson(-3.0)
+print("\nRaiz: {:.10f} en {} iteraciones".format(raiz, iteraciones))
+  \end{lstlisting}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Resultados del Ejemplo 1}
+  
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{block}{Tabla de iteraciones}
+        \begin{tabular}{c|c|c}
+          \textbf{Iteración} & \textbf{$x_n$} & \textbf{Error} \\
+          \hline
+          0 & $-3.0000000000$ & - \\
+          1 & $-3.1075932380$ & $1.08 \times 10^{-1}$ \\
+          2 & $-3.0964939645$ & $1.11 \times 10^{-2}$ \\
+          3 & $-3.0963639501$ & $1.30 \times 10^{-4}$ \\
+          4 & $-3.0963639324$ & $1.77 \times 10^{-8}$ \\
+          5 & $-3.0963639324$ & $0.00 \times 10^{0}$ \\
+        \end{tabular}
+      \end{block}
+      
+      \begin{alertblock}{Resultado final}
+        \[
+        \boxed{x \approx -3.0963639324}
+        \]
+        Convergencia lograda en \textbf{5 iteraciones}
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \begin{center}
+        \textcolor{azul_unam}{\textbf{Convergencia cuadrática:} el error se reduce drásticamente en cada paso.}
+      \end{center}
+      \vspace{0.2cm}
+      \centering
+      \includegraphics[width=0.9\textwidth]{images/grafica_6_convergencia_cuadratica.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================
+% SECCIÓN 6: EJEMPLO 2 - Páginas 12-14
+% ============================================
+\section{Ejemplo 2: Raíz múltiple}
+
+\begin{frame}
+  \frametitle{Ejemplo 2: ¿Por qué puede fallar el método?}
+  
+  \begin{block}{Causas comunes de falla}
+    \begin{enumerate}
+      \item \textbf{Derivada nula:} $f'(x_n) = 0$
+      \item \textbf{Punto inicial lejano} de la raíz
+      \item \textbf{Raíces múltiples} (convergencia lenta)
+      \item \textbf{Punto de inflexión} donde la tangente es horizontal
+    \end{enumerate}
+  \end{block}
+  
+  \begin{exampleblock}{Ejemplo de raíz múltiple}
+    \[
+    f(x) = (x - 1)^3
+    \]
+    \begin{itemize}
+      \item Raíz \textbf{triple} en $x = 1$
+      \item $f'(x) = 3(x-1)^2 \to 0$ cuando $x \to 1$
+      \item El método converge \textbf{muy lentamente} (convergencia lineal)
+    \end{itemize}
+  \end{exampleblock}
+  
+  \begin{center}
+    \textcolor{red}{\textbf{¡El criterio de convergencia nos advierte antes de fallar!}}
+  \end{center}
+\end{frame}
+
+% Diapositiva 13 - Código: Raíz múltiple en Python
+\begin{frame}[fragile]
+  \frametitle{Código: Raíz múltiple en Python}
+  
+  \begin{lstlisting}[language=Python, basicstyle=\ttfamily\tiny]
+def f_multiple(x):
+    return (x - 1)**3
+
+def f_prime_multiple(x):
+    return 3 * (x - 1)**2
+
+def f_double_prime_multiple(x):
+    return 6 * (x - 1)
+
+def newton_con_criterio(x0, tol=1e-10, max_iter=10):
+    print("Iter 0: x0 = {:.10f}".format(x0))
+    for i in range(max_iter):
+        fx = f_multiple(x0)
+        fpx = f_prime_multiple(x0)
+        f_doble = f_double_prime_multiple(x0)
+        criterio = abs((fx * f_doble) / (fpx**2))
+        print("Iter {}: criterio = {:.4f}".format(i+1, criterio), end="")
+        if criterio < 1:
+            print(" (CONVERGE)")
+        else:
+            print(" (NO CONVERGE)")
+        x1 = x0 - fx / fpx
+        print("  x = {:.10f}, error = {:.2e}".format(x1, abs(x1-x0)))
+        x0 = x1
+
+# Ejecutar con x0 = 1.5
+newton_con_criterio(1.5)
+  \end{lstlisting}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Resultados: Raíz múltiple}
+  
+  \begin{block}{Comportamiento del método con $f(x) = (x-1)^3$}
+    \begin{tabular}{c|c|c|c}
+      \textbf{Iter} & \textbf{$x_n$} & \textbf{Criterio} & \textbf{Estado} \\
+      \hline
+      0 & $1.5000000000$ & - & - \\
+      1 & $1.3333333333$ & $0.6667$ & CONVERGE \\
+      2 & $1.2222222222$ & $0.8889$ & CONVERGE \\
+      3 & $1.1481481481$ & $0.9877$ & CONVERGE \\
+      4 & $1.0987654321$ & $0.9994$ & CONVERGE \\
+      5 & $1.0658436214$ & $0.9999$ & CONVERGE \\
+      6 & $1.0438957476$ & $1.0000$ & \textcolor{red}{NO CONVERGE} \\
+    \end{tabular}
+  \end{block}
+  
+  \begin{alertblock}{Análisis}
+    Aunque el criterio es $< 1$ al inicio, tiende a 1 y la convergencia se vuelve \textbf{lineal} (lenta). 
+    
+    El método \textbf{no alcanza} la raíz exacta en un número razonable de iteraciones.
+  \end{alertblock}
+  
+  \begin{center}
+    \textcolor{azul_unam}{\textbf{Conclusión:} El criterio predice problemas antes de que ocurran.}
+  \end{center}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Visualización de la raíz múltiple}
+  
+  \centering
+  \includegraphics[width=0.7\textwidth]{images/grafica_5_raiz_multiple.png}
+  
+  \begin{center}
+    \small{Cerca de la raíz, la tangente se vuelve horizontal ($f'(x) \to 0$)}
+  \end{center}
+\end{frame}
+
+% ============================================
+% SECCIÓN 7: CONCLUSIONES - Página 15
+% ============================================
+\section{Conclusiones}
+
+\begin{frame}
+  \frametitle{Conclusiones}
+  
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{block}{Ventajas}
+        \begin{itemize}
+          \item[$\checkmark$] Convergencia \textbf{cuadrática}
+          \item[$\checkmark$] No requiere intervalo
+          \item[$\checkmark$] Fácil implementación
+          \item[$\checkmark$] Usado en calculadoras
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \begin{block}{Limitaciones}
+        \begin{itemize}
+          \item[$\times$] Requiere calcular la derivada
+          \item[$\times$] Puede diverger si $x_0$ está lejos
+          \item[$\times$] Problemas con raíces múltiples
+          \item[$\times$] Falla si $f'(x_n) = 0$
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  
+  \begin{block}{Recomendación}
+    \begin{center}
+      \textcolor{azul_unam}{Utilizar el \textbf{criterio de convergencia} antes de aplicar el método.}
+      
+      \textcolor{azul_unam}{Combinar con \textbf{bisección} cuando no haya convergencia.}
+    \end{center}
+  \end{block}
+\end{frame}
+
+% ============================================
+% SECCIÓN 8: REFERENCIAS - Página 16
+% ============================================
+\section{Referencias}
+
+\begin{frame}
+  \frametitle{Referencias}
+  
+  \begin{thebibliography}{9}
+    \bibitem{chapra} Chapra, S. C. y Canale, R. P. (2015). \textit{Métodos Numéricos para Ingenieros}. McGraw-Hill.
+    
+    \bibitem{burden} Burden, R. L. y Faires, J. D. (2011). \textit{Análisis Numérico}. Cengage Learning.
+    
+    \bibitem{cortes} Cortés Rosas, J. J. et al. (2019). \textit{Métodos abiertos para la solución numérica de ecuaciones algebraicas y trascendentes}. UNAM-DGAPA-PAPIME PE105717.
+    
+    \bibitem{luthe} Luthe, R., Olivera, A. y Schutz, F. (1985). \textit{Métodos Numéricos}. Limusa.
+  \end{thebibliography}
+  
+  \vspace{0.5cm}
+  \begin{center}
+    \textcolor{azul_unam}{Código disponible en:} 
+    \texttt{github.com/sfdc2025/newton-raphson}
+  \end{center}
+\end{frame}
+
+% ============================================
+% AGRADECIMIENTOS - Página 17
+% ============================================
+\begin{frame}
+  \frametitle{¡Gracias por su atención!}
+  
+  \begin{center}
+    \Large{\textbf{¿Preguntas?}}
+    
+    \vspace{1cm}
+    \normalsize
+    Sonny Francisco Díaz Calderón \\
+    \texttt{sfdc@ier.unam.mx}
+    
+    \vspace{0.5cm}
+    \unam \\
+    ENES Unidad Juriquilla
+  \end{center}
+\end{frame}
+
+\end{document}

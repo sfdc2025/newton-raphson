@@ -1,0 +1,38 @@
+# grafica_2_interpretacion.gep
+set terminal pngcairo size 800,600 enhanced font 'Arial,14'
+set output 'grafica_2_interpretacion.png'
+
+set xlabel 'x'
+set ylabel 'y'
+set grid
+set zeroaxis
+set key top left
+set xrange [-1:6]
+set yrange [-1.5:4]
+set samples 1000
+
+f(x) = (x-2.5)**3/15 + 1.2
+
+xn = 1.5
+xn1 = 2.0
+fxn = f(xn)
+fxn1 = f(xn1)
+raiz = 2.5
+
+m = (3*(xn-2.5)**2)/15
+tangente(x) = m*(x - xn) + fxn
+
+set arrow from xn,0 to xn,fxn nohead linetype 7 linewidth 1 dashtype 2
+set arrow from xn1,0 to xn1,fxn1 nohead linetype 7 linewidth 1 dashtype 2
+set arrow from raiz,0 to raiz,f(raiz) nohead linetype 7 linewidth 1 dashtype 2
+
+set object circle at xn,fxn radius 0.08 fillcolor rgb "red" fillstyle solid
+set object circle at xn1,0 radius 0.08 fillcolor rgb "red" fillstyle solid
+set object circle at raiz,0 radius 0.08 fillcolor rgb "green" fillstyle solid
+
+set label "x_n" at xn,-0.3
+set label "x_{n+1}" at xn1,-0.3
+set label "raíz r" at raiz,-0.3
+
+plot f(x) title 'f(x)' lc 'blue' lw 3, \
+     tangente(x) title 'Tangente' lc 'red' lw 3

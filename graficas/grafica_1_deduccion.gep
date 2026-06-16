@@ -1,0 +1,31 @@
+# grafica_1_deduccion.gep
+set terminal pngcairo size 800,600 enhanced font 'Arial,14'
+set output 'grafica_1_deduccion.png'
+
+set xlabel 'x'
+set ylabel 'y'
+set grid
+set zeroaxis
+set key top left
+set xrange [-1:5]
+set yrange [-1:4]
+set samples 1000
+
+f(x) = 0.15*(x-2.5)**2 + 0.5
+
+xn = 1.5
+xn1 = 3.3
+fxn = f(xn)
+fxn1 = f(xn1)
+
+m = 0.15*2*(xn-2.5)
+tangente(x) = m*(x - xn) + fxn
+
+set arrow from xn,0 to xn,fxn nohead linetype 7 linewidth 1 dashtype 2
+set arrow from xn1,0 to xn1,fxn1 nohead linetype 7 linewidth 1 dashtype 2
+
+set object circle at xn,fxn radius 0.08 fillcolor rgb "red" fillstyle solid
+set object circle at xn1,0 radius 0.08 fillcolor rgb "red" fillstyle solid
+
+plot f(x) title 'f(x)' lc 'blue' lw 3, \
+     tangente(x) title 'Tangente' lc 'red' lw 3
